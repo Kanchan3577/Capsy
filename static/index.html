@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Capsy</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Capsy">
+<meta name="claude:search" content="Capsy is a caption maker that turns your rough thoughts into photo captions. Type a thought, pick a mood and language, then copy or save the captions. A phone-friendly caption generator.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14162b;--mute:#666b85;--line:#e4e6f0;--pop:#6a4cff;--soft:#efebff;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f1a;--card:#191b2b;--ink:#f1f2fa;--mute:#a3a7c0;--line:#2b2e44;--pop:#9d88ff;--soft:#2a2450;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0f1a;--card:#191b2b;--ink:#f1f2fa;--mute:#a3a7c0;--line:#2b2e44;--pop:#9d88ff;--soft:#2a2450;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",-apple-system,sans-serif}
+main{max-width:32rem;margin:auto;padding:1.5rem 1rem 2.5rem}
+h1{font-size:2.1rem;font-weight:800;line-height:1.15;letter-spacing:-.03em;margin:0 0 .4rem}
+.sub{color:var(--mute);margin:0 0 1.25rem}
+h2{font-size:1.1rem;margin:2rem 0 .5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:1rem}
+textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid transparent;border-radius:16px;padding:.8rem}
+textarea{resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.row>select{flex:1;width:auto}
+button{font:inherit;font-size:.95rem;font-weight:600;min-height:44px;padding:.4rem 1rem;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button[aria-pressed="true"]{background:var(--soft);border-color:var(--pop);color:var(--pop)}
+#go{width:100%;min-height:54px;border:0;color:#fff;background:linear-gradient(100deg,#5b3df5,#d6337f)}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1rem;margin:.75rem 0}
+.shot p{margin:0 0 .75rem;font-size:1.1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.shot div{display:flex;gap:.5rem}
+.up{display:block;text-align:center;font-weight:600;padding:.8rem;margin-bottom:.75rem;border:2px dashed var(--line);border-radius:16px}
+.up input{display:block;width:100%;margin-top:.5rem;font:inherit;font-size:.85rem}
+#prev{max-width:100%;max-height:16rem;display:block;margin:0 auto .75rem;border-radius:16px}
+#prev[hidden]{display:none}
+summary{font-weight:600;min-height:44px;padding:.6rem 0}
+.brand{display:flex;align-items:center;gap:.8rem;margin-bottom:.75rem}
+.brand h1{margin:0}
+.brand p{margin:0;color:var(--mute);font-weight:600}
+#msg{color:var(--mute);min-height:1.5em;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5b3df5"/><stop offset="1" stop-color="#d6337f"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M20 15h24a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8H31l-12 9 2-9h-1a8 8 0 0 1-8-8V23a8 8 0 0 1 8-8z" fill="#fff"/><path d="M22 25h20M22 34h12" stroke="#5b3df5" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="34" r="3" fill="#d6337f"/></svg><div><h1>Capsy</h1><p>Your mood, in words.</p></div></div>
+<p class="sub">Type what’s on your mind and get five ready-to-post captions.</p>
+<div class="panel">
+<label class="up">📷 Add a photo (optional)<input id="photo" type="file" accept="image/*"></label>
+<img id="prev" alt="Your selected photo" hidden>
+<textarea id="t" rows="4" aria-label="Your thought" placeholder="e.g. A trip with college friends, meeting after ages"></textarea>
+<div class="row" id="moods" role="group" aria-label="Mood"></div>
+<div class="row">
+<select id="lang" aria-label="Language"><option>English</option><option>Hindi</option><option>Hinglish</option></select>
+<select id="len" aria-label="Length"><option value="one short line">One-liner</option><option value="2 to 3 lines">2–3 lines</option></select>
+</div>
+<div class="row"><select id="plat" aria-label="Platform"><option>Instagram</option><option>WhatsApp status</option><option>LinkedIn</option></select></div>
+<details><summary>My style</summary><textarea id="mine" rows="3" aria-label="Your past captions" placeholder="Paste a few of your old captions, one per line"></textarea></details>
+<div class="row"><button id="emo" aria-pressed="true">Emojis</button><button id="tag" aria-pressed="false">Hashtags</button></div>
+<button id="go">Generate captions</button>
+</div>
+<p id="msg" role="status"></p>
+<section id="out"></section>
+<h2>Saved</h2>
+<section id="saved"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let mood="Happy",saved=[];
+try{const s=JSON.parse(localStorage.getItem("caps"));if(Array.isArray(s))saved=s}catch(e){}
+Object.entries({Happy:"😊",Funny:"😂",Romantic:"💕",Nostalgic:"📼",Savage:"😎",Motivational:"🚀",Chill:"🌿"}).forEach(([m,i])=>{
+  const b=document.createElement("button");b.textContent=i+" "+m;b.setAttribute("aria-pressed",m===mood);
+  b.onclick=()=>{mood=m;for(const c of $("moods").children)c.setAttribute("aria-pressed",c===b)};
+  $("moods").append(b)});
+for(const id of["emo","tag"])$(id).onclick=e=>e.target.setAttribute("aria-pressed",e.target.getAttribute("aria-pressed")!=="true");
+const on=id=>$(id).getAttribute("aria-pressed")==="true";
+function card(text,isSaved){
+  const d=document.createElement("article");d.className="shot";
+  const p=document.createElement("p");p.textContent=text;
+  const row=document.createElement("div");
+  const c=document.createElement("button");c.textContent="Copy";
+  c.onclick=async()=>{try{await navigator.clipboard.writeText(text);c.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);c.textContent="Selected, now copy"}};
+  const s=document.createElement("button");s.textContent=isSaved?"Remove":"Save";
+  s.onclick=()=>{saved=saved.filter(x=>x!==text);if(!isSaved){saved.unshift(text);s.textContent="Saved"}store()};
+  row.append(c,s);d.append(p,row);return d}
+function store(){try{localStorage.setItem("caps",JSON.stringify(saved))}catch(e){}draw()}
+function draw(){$("saved").replaceChildren(...saved.map(t=>card(t,true)));if(!saved.length)$("saved").textContent="Captions you save will appear here."}
+draw();
+const toB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(b)});
+const ready=Promise.resolve({
+  limits:async()=>({images:true}),
+  json:async(prompt,o={})=>{
+    const res=await fetch("/api/captions",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt,image:o.images?await toB64(o.images[0]):null})});
+    if(!res.ok)throw new Error(res.status);
+    return res.json();
+  }
+});
+let pic=null,loading=false;
+try{$("mine").value=localStorage.getItem("style")||""}catch(e){}
+$("mine").oninput=()=>{try{localStorage.setItem("style",$("mine").value)}catch(e){}};
+$("photo").onchange=async()=>{
+  const f=$("photo").files[0];pic=null;$("prev").hidden=true;$("msg").textContent="";
+  if(!f)return;
+  loading=true;$("go").disabled=true;
+  try{
+    const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
+    const k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    pic=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+    $("prev").src=img.src;$("prev").hidden=false;
+  }catch(e){$("msg").textContent="Couldn’t read that photo. Try another one."}
+  loading=false;$("go").disabled=false;
+};
+$("go").onclick=async()=>{
+  const thought=$("t").value.trim();
+  if(loading)return;
+  if(!thought&&!pic){$("msg").textContent="Type a thought or add a photo first.";return}
+  $("go").disabled=true;$("msg").textContent="Writing your captions…";
+  try{
+    const sample=await ready;
+    if(!sample){$("msg").textContent="AI isn’t available in this view. Open the page signed in to claude.ai.";return}
+    if(pic&&!(await sample.limits()).images){$("msg").textContent="Photos aren’t supported in this view. Remove the photo and try again.";return}
+    const mine=$("mine").value.trim();
+    const list=await sample.json(`Write 5 photo captions in different styles.
+Thought: ${thought||"(none, use the photo)"}
+Photo: ${pic?"attached, match what is visible and do not identify anyone":"none"}
+Platform: ${$("plat").value}
+${mine?"Copy the writing style of these past captions, not their content:\n"+mine:""}
+Mood: ${mood}
+Language: ${$("lang").value} (Hinglish means Hindi in Roman script mixed with English)
+Length: ${$("len").value}
+Emojis: ${on("emo")?"yes":"no"}
+Hashtags: ${on("tag")?"2 or 3":"no"}
+Do not invent details that are not in the thought or photo.
+Reply with only a JSON array of 5 strings.`,pic?{cache:false,images:[pic]}:{cache:false});
+    if(!Array.isArray(list))throw 0;
+    $("out").replaceChildren(...list.map(t=>card(String(t),false)));
+    $("msg").textContent="Want different ones? Tap Generate again.";
+  }catch(e){$("msg").textContent="Couldn’t generate captions. Please try again in a moment."}
+  finally{$("go").disabled=false}
+};
+</script>
+</body>
+</html>
